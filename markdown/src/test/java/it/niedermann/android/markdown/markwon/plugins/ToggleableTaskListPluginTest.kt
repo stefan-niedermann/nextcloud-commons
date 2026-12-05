@@ -22,7 +22,6 @@ import org.commonmark.node.Node
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.util.*
 import java.util.stream.Collectors
 
 @Suppress("JoinDeclarationAndAssignment")
