@@ -12,7 +12,6 @@ import com.nextcloud.android.sso.FilesAppTypeRegistry
 import com.nextcloud.android.sso.helper.VersionCheckHelper
 import java.io.PrintWriter
 import java.io.StringWriter
-import java.lang.Exception
 
 fun getDebugInfos(context: Context, throwable: Throwable?): String {
     return getDebugInfos(context, throwable, null, null)
