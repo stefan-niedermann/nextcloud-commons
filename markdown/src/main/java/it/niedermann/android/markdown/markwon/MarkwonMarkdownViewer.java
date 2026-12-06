@@ -254,7 +254,7 @@ public class MarkwonMarkdownViewer extends AppCompatTextView implements Markdown
         return requireNonNull(this.markwon.getPlugin(type));
     }
 
-    private void rerender() {
+    public void rerender() {
         this.renderService.execute(() -> post(() -> {
             final var currentValue = unrenderedText$.getValue();
             this.markwon.setMarkdown(this, currentValue == null ? "" : currentValue.toString());
