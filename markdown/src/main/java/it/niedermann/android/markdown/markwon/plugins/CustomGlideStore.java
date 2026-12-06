@@ -23,7 +23,7 @@ import it.niedermann.android.markdown.markwon.glide.DownsampleWithMaxWidth;
  *  </ul>
  */
 public class CustomGlideStore implements GlideImagesPlugin.GlideStore {
-    private final RequestManager requestManager;
+    protected final RequestManager requestManager;
     private final DownsampleWithMaxWidth downsampleWithMaxWidth;
 
     public CustomGlideStore(@NonNull Context context) {

@@ -24,6 +24,8 @@ import com.nextcloud.android.sso.exceptions.NoCurrentAccountSelectedException;
 import com.nextcloud.android.sso.helper.SingleAccountHelper;
 import com.nextcloud.android.sso.model.SingleSignOnAccount;
 
+import org.jetbrains.annotations.NotNull;
+
 import java.util.Map;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ExecutorService;
@@ -51,7 +53,8 @@ import io.noties.prism4j.annotations.PrismBundle;
 import it.niedermann.android.markdown.MarkdownEditor;
 import it.niedermann.android.markdown.MarkdownUtil;
 import it.niedermann.android.markdown.R;
-import it.niedermann.android.markdown.markwon.plugins.CustomGlideStore;
+import it.niedermann.android.markdown.markwon.plugins.GlideInterceptor;
+import it.niedermann.android.markdown.markwon.plugins.InterceptableGlideStore;
 import it.niedermann.android.markdown.markwon.plugins.LinkClickInterceptorPlugin;
 import it.niedermann.android.markdown.markwon.plugins.RelativeImageUrlPlugin;
 import it.niedermann.android.markdown.markwon.plugins.SearchHighlightPlugin;
@@ -60,7 +63,7 @@ import it.niedermann.android.markdown.markwon.plugins.ToggleableTaskListPlugin;
 import it.niedermann.android.markdown.markwon.plugins.mentions.MentionsPlugin;
 
 @PrismBundle(includeAll = true, grammarLocatorClassName = ".MarkwonGrammarLocator")
-public class MarkwonMarkdownViewer extends AppCompatTextView implements MarkdownEditor {
+public class MarkwonMarkdownViewer extends AppCompatTextView implements MarkdownEditor, GlideInterceptor {
 
     private static final Prism4j prism4j = new Prism4j(new MarkwonGrammarLocator());
     private final Markwon markwon;
@@ -118,7 +121,7 @@ public class MarkwonMarkdownViewer extends AppCompatTextView implements Markdown
                 .usePlugin(LinkifyPlugin.create(true))
                 .usePlugin(MovementMethodPlugin.create(TableAwareMovementMethod.create()))
                 .usePlugin(LinkClickInterceptorPlugin.create())
-                .usePlugin(GlideImagesPlugin.create(new CustomGlideStore(context)))
+                .usePlugin(GlideImagesPlugin.create(new InterceptableGlideStore(context, this)))
                 .usePlugin(SoftBreakAddsNewLinePlugin.create())
                 .usePlugin(SyntaxHighlightPlugin.create(prism4j, prism4jTheme))
                 .usePlugin(RelativeImageUrlPlugin.create())
@@ -256,5 +259,10 @@ public class MarkwonMarkdownViewer extends AppCompatTextView implements Markdown
             final var currentValue = unrenderedText$.getValue();
             this.markwon.setMarkdown(this, currentValue == null ? "" : currentValue.toString());
         }));
+    }
+
+    @Override
+    public boolean shouldRenderImage(@NotNull String url) {
+        return true;
     }
 }
