@@ -28,7 +28,7 @@ public class CustomGlideStore implements GlideImagesPlugin.GlideStore {
 
     public CustomGlideStore(@NonNull Context context) {
         this.requestManager = Glide.with(context);
-        downsampleWithMaxWidth = new DownsampleWithMaxWidth(context.getResources().getDisplayMetrics().widthPixels);
+        this.downsampleWithMaxWidth = new DownsampleWithMaxWidth(context.getResources().getDisplayMetrics().widthPixels);
     }
 
     @NonNull
