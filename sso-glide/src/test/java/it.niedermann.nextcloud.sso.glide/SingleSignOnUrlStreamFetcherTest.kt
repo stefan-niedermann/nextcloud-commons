@@ -2076,7 +2076,7 @@ class SingleSignOnUrlStreamFetcherTest {
     }
 
     @Test
-    fun `Given a TokenMismatchException is thrown while performing the request directly after API creation, it should reset this API instance and call the error handler of the callback`() {
+    fun `Given TokenMismatchException on first request, reset API and call error handler`() {
         every { api.performNetworkRequestV2(any()) } throws TokenMismatchException(ApplicationProvider.getApplicationContext())
 
         val fetcher = object : AbstractStreamFetcher<String>(
@@ -2100,7 +2100,7 @@ class SingleSignOnUrlStreamFetcherTest {
     }
 
     @Test
-    fun `Given a TokenMismatchException is thrown while performing the request after a successful request, it should retry with a new instance and then call the error handler of the callback`() {
+    fun `Given TokenMismatchException after successful request, retry and call error handler`() {
         val recreatedApi = mockk<NextcloudAPI>(relaxed = true)
         every { api.performNetworkRequestV2(any()) } returns Response(
             mockk(),

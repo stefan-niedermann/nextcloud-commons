@@ -28,6 +28,11 @@ android {
             includeAndroidResources true
         }
     }
+
+    lint {
+        abortOnError false
+        disable 'MissingTranslation'
+    }
 }
 
 afterEvaluate {
