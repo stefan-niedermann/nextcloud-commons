@@ -4,7 +4,7 @@ apply plugin: 'kotlin-kapt'
 apply plugin: 'maven-publish' // needed for JitPack.io
 
 android {
-    compileSdk = 36
+    compileSdk = 37
     namespace 'it.niedermann.nextcloud.sso.glide'
 
     defaultConfig {

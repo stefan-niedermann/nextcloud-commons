@@ -5,13 +5,13 @@ plugins {
 }
 
 android {
-    compileSdk = 36
+    compileSdk = 37
     namespace 'it.niedermann.nextcloud.sample'
 
     defaultConfig {
         applicationId "it.niedermann.nextcloud.sample"
         minSdk 24
-        targetSdk = 36
+        targetSdk = 37
         versionCode version_code
         versionName version_name
 
