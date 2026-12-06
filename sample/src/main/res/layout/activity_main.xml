@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:padding="16dp">
@@ -70,7 +71,35 @@
             android:layout_marginTop="8dp"
             android:text="@string/headline_markdown_viewer" />
 
-        <it.niedermann.android.markdown.MarkdownViewerImpl
+        <LinearLayout
+            android:id="@+id/external_images_alert"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:padding="16dp"
+            android:orientation="vertical"
+            android:gravity="center_vertical"
+            android:background="?attr/colorSurfaceVariant"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:drawableStartCompat="@drawable/ic_warn"
+                android:drawablePadding="8dp"
+                android:text="@string/alert_external_images"/>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/external_images_alert_button_show"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/alert_external_images_action_show"/>
+
+        </LinearLayout>
+
+        <it.niedermann.nextcloud.sample.InterceptableMarkwonMarkdownViewer
             android:id="@+id/markdown_viewer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

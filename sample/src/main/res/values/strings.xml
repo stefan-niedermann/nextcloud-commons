@@ -6,8 +6,10 @@
     <string name="headline_markdown_viewer">Viewer</string>
     <string name="headline_sso_glide">sso-glide</string>
     <string name="headline_exception">exception</string>
-    <string name="markdown_content">\@stefan **strong**, @ste @stefan @artur @stefan@artur *emphasised*, ~~strike~~ and again and again and again @artur</string>
+    <string name="markdown_content">\@stefan **strong**, @ste @stefan @artur @stefan@artur *emphasised*, ~~strike~~ and again and again and again @artur\n![Sample image on external host](https://nextcloud.com/c/uploads/2026/03/Homepage-featured-image.png)</string>
     <string name="tbd">To be done</string>
     <string name="sign_on">Sign on</string>
     <string name="bold">Bold</string>
+    <string name="alert_external_images">External images are hidden for your privacy</string>
+    <string name="alert_external_images_action_show">Show external images</string>
 </resources>

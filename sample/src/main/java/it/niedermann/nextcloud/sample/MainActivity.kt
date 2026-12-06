@@ -5,25 +5,29 @@ import android.graphics.Color
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.button.MaterialButton
 import com.nextcloud.android.sso.AccountImporter
 import com.nextcloud.android.sso.helper.SingleAccountHelper
-import it.niedermann.android.markdown.MarkdownEditor
+import com.nextcloud.android.sso.model.SingleSignOnAccount
 import it.niedermann.android.markdown.MarkdownEditorImpl
-import it.niedermann.android.markdown.MarkdownViewerImpl
 import it.niedermann.android.markdown.controller.MarkdownController
 import it.niedermann.nextcloud.exception.getDebugInfos
 
-class MainActivity : AppCompatActivity() {
-
+class MainActivity : AppCompatActivity(), InterceptableMarkwonMarkdownViewer.OnImageInterceptedListener {
     private lateinit var signOn: Button
     private lateinit var currentUser: TextView
     private lateinit var sampleException: TextView
     private lateinit var toolbar: MarkdownController
     private lateinit var markdownEditor: MarkdownEditorImpl
-    private lateinit var markdownViewer: MarkdownEditor
+    private lateinit var markdownViewer: InterceptableMarkwonMarkdownViewer
+    private lateinit var externalImagesAlert: LinearLayout
+    private lateinit var externalImagesAlertButtonShow: MaterialButton
+
+    private var showExternalImages = false
+    private var currentAccount: SingleSignOnAccount? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -34,7 +38,11 @@ class MainActivity : AppCompatActivity() {
         sampleException = findViewById(R.id.sampleException)
         toolbar = findViewById(R.id.toolbar)
         markdownEditor = findViewById(R.id.markdown_editor)
-        markdownViewer = findViewById<MarkdownViewerImpl>(R.id.markdown_viewer)
+        markdownViewer = findViewById(R.id.markdown_viewer)
+        externalImagesAlert = findViewById(R.id.external_images_alert)
+        externalImagesAlertButtonShow = findViewById(R.id.external_images_alert_button_show)
+
+        markdownViewer.onImageInterceptedListener = this
 
         signOn.setOnClickListener {
             AccountImporter.pickNewAccount(this)
@@ -55,12 +63,39 @@ class MainActivity : AppCompatActivity() {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        AccountImporter.onActivityResult(requestCode, resultCode, data, this) {
-            SingleAccountHelper.commitCurrentAccount(this, it.name)
-            currentUser.text = it.name
+        AccountImporter.onActivityResult(requestCode, resultCode, data, this) { account ->
+            SingleAccountHelper.commitCurrentAccount(this, account.name)
+            currentAccount = account
+            currentUser.text = account.name
             currentUser.visibility = View.VISIBLE
-            markdownEditor.setCurrentSingleSignOnAccount(it, Color.RED)
-            markdownViewer.setCurrentSingleSignOnAccount(it, Color.RED)
+            markdownEditor.setCurrentSingleSignOnAccount(account, Color.RED)
+            markdownViewer.setCurrentSingleSignOnAccount(account, Color.RED)
         }
+    }
+
+    private fun showExternalImagesBanner() {
+        runOnUiThread {
+            externalImagesAlert.visibility = View.VISIBLE
+            externalImagesAlertButtonShow.setOnClickListener { unhideExternalImages() }
+        }
+    }
+
+    private fun unhideExternalImages() {
+        showExternalImages = true
+        externalImagesAlert.visibility = View.GONE
+        markdownViewer.rerender()
+    }
+
+    override fun onImageIntercepted(url: String): Boolean {
+        val accountUrl = currentAccount?.url
+        val urlIsFromSameInstance = accountUrl != null && url.startsWith(accountUrl)
+        if (urlIsFromSameInstance) return true
+
+        if (showExternalImages) {
+            return true
+        }
+
+        showExternalImagesBanner()
+        return false
     }
 }
