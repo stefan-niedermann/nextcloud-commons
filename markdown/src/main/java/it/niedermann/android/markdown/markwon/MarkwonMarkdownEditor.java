@@ -30,6 +30,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 import io.noties.markwon.Markwon;
+import io.noties.markwon.SoftBreakAddsNewLinePlugin;
 import io.noties.markwon.editor.MarkwonEditor;
 import io.noties.markwon.editor.handler.EmphasisEditHandler;
 import io.noties.markwon.editor.handler.StrongEmphasisEditHandler;
@@ -116,6 +117,7 @@ public class MarkwonMarkdownEditor extends AppCompatEditText implements Markdown
                 .usePlugin(SimpleExtPlugin.create())
                 .usePlugin(ImagesPlugin.create())
                 .usePlugin(MarkwonInlineParserPlugin.create())
+                .usePlugin(SoftBreakAddsNewLinePlugin.create())
                 .usePlugin(SearchHighlightPlugin.create(color));
     }
 
