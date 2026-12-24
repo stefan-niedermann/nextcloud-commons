@@ -1,7 +1,10 @@
 package it.niedermann.android.markdown.markwon.textwatcher
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.view.KeyEvent
-import android.widget.EditText
+import android.view.inputmethod.EditorInfo
 import androidx.test.core.app.ApplicationProvider
 import it.niedermann.android.markdown.markwon.MarkwonMarkdownEditor
 import it.niedermann.android.markdown.model.EListType
@@ -13,7 +16,7 @@ import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
 class AutoContinuationTextWatcherTest : TestCase() {
-    private lateinit var editText: EditText
+    private lateinit var editText: MarkwonMarkdownEditor
 
     @Before
     fun reset() {
@@ -186,6 +189,132 @@ class AutoContinuationTextWatcherTest : TestCase() {
         assertText("- [x] Foo\n- [ ]ab", 15)
         editText.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER))
         assertText("- [x] Foo\n\nab", 11)
+    }
+
+    @Test
+    fun `should continue if the keyboard commits the composed word together with the newline`() {
+        editText.setText("- ")
+        composeAndCommit("Foo", "Foo\n")
+        assertText("- Foo\n- ", 8)
+        editText.setText("- [x] Foo ")
+        composeAndCommit("Bar", "Bar\n")
+        assertText("- [x] Foo Bar\n- [ ] ", 20)
+        editText.setText("1. ")
+        composeAndCommit("Foo", "Foo\n")
+        assertText("1. Foo\n2. ", 10)
+    }
+
+    @Test
+    fun `should continue if autocorrection changes the length of the composed word when pressing enter`() {
+        editText.setText("- ")
+        composeAndCommit("Helo", "Hello\n")
+        assertText("- Hello\n- ", 10)
+        editText.setText("- ")
+        composeAndCommit("Helllo", "Hello\n")
+        assertText("- Hello\n- ", 10)
+    }
+
+    @Test
+    fun `should remove empty list item if the keyboard commits the composed marker together with the newline`() {
+        editText.setText("Foo\n")
+        composeAndCommit("-", "-\n")
+        assertText("Foo\n\n", 5)
+    }
+
+    @Test
+    fun `should continue if pressing enter replaces a selection`() {
+        editText.setText("- Foo Bar")
+        editText.setSelection(5, 9)
+        editText.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER))
+        assertText("- Foo\n- ", 8)
+    }
+
+    /**
+     * [Issue #1971](https://github.com/nextcloud/notes-android/issues/1971)
+     */
+    @Test
+    fun `should not change text which is set and ends with a newline`() {
+        val contents = listOf("* foo\n* bar\n", "- [ ] Foo\n", "1. Foo\n", "- Foo\n- \n", "- \n")
+        val previousContents = listOf("", "Foo", "* foo\n* bar", "- ", "-", "- Foo\n- Bar\n- Baz\n- Qux")
+        for (content in contents) {
+            for (previousContent in previousContents + content.dropLast(1)) {
+                editText.setText(previousContent)
+                editText.setText(content)
+                assertEquals(content, editText.text.toString())
+                editText.setMarkdownString(previousContent)
+                editText.setMarkdownString(content)
+                assertEquals(content, editText.text.toString())
+            }
+        }
+    }
+
+    @Test
+    fun `should not continue when pasting text`() {
+        for (action in listOf(android.R.id.paste, android.R.id.pasteAsPlainText)) {
+            for (clip in listOf("Bar\n", "- Bar\n", "- Bar\n- Baz\n", "\n")) {
+                editText.setText("- Foo ")
+                editText.setSelection(6)
+                paste(action, clip)
+                assertText("- Foo $clip", 6 + clip.length)
+
+                editText.setText("- Foo old")
+                editText.setSelection(6, 9)
+                paste(action, clip)
+                assertText("- Foo $clip", 6 + clip.length)
+            }
+        }
+    }
+
+    @Test
+    fun `should not continue when pasting multiple clipboard items`() {
+        editText.setText("- ")
+        editText.setSelection(2)
+        paste(android.R.id.paste, "Foo", "Bar")
+        assertEquals("- Foo\nBar", editText.text.toString())
+    }
+
+    @Test
+    fun `should continue when pressing enter after pasting text`() {
+        editText.setText("")
+        paste(android.R.id.paste, "- Foo")
+        assertText("- Foo", 5)
+        pressEnter(5)
+        assertText("- Foo\n- ", 8)
+    }
+
+    @Test
+    fun `should not continue when the keyboard inserts multiple characters at once`() {
+        for (inserted in listOf("Bar\n", "- Bar\n", "- Bar\n- Baz\n", "\n\n")) {
+            editText.setText("- Foo ")
+            editText.setSelection(6)
+            inputConnection().commitText(inserted, 1)
+            assertText("- Foo $inserted", 6 + inserted.length)
+        }
+    }
+
+    @Test
+    fun `should not continue when the keyboard replaces a selection with multiple lines`() {
+        editText.setText("- Foo old")
+        editText.setSelection(6, 9)
+        inputConnection().commitText("Bar\n- Baz\n", 1)
+        assertText("- Foo Bar\n- Baz\n", 16)
+    }
+
+    private fun inputConnection() = requireNotNull(editText.onCreateInputConnection(EditorInfo()))
+
+    private fun composeAndCommit(composed: String, committed: String) {
+        editText.setSelection(editText.length())
+        inputConnection().run {
+            setComposingText(composed, 1)
+            commitText(committed, 1)
+        }
+    }
+
+    private fun paste(action: Int, vararg items: String) {
+        val clip = ClipData.newPlainText(null, items.first())
+        items.drop(1).forEach { clip.addItem(ClipData.Item(it)) }
+        (editText.context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(clip)
+        editText.onTextContextMenuItem(action)
     }
 
     private fun assertText(expected: String, cursorPosition: Int) {

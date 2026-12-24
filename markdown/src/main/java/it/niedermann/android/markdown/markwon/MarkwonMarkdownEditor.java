@@ -52,6 +52,7 @@ import it.niedermann.android.markdown.markwon.handler.HeadingEditHandler;
 import it.niedermann.android.markdown.markwon.handler.StrikethroughEditHandler;
 import it.niedermann.android.markdown.markwon.plugins.SearchHighlightPlugin;
 import it.niedermann.android.markdown.markwon.plugins.ThemePlugin;
+import it.niedermann.android.markdown.markwon.textwatcher.AutoContinuationTextWatcher;
 import it.niedermann.android.markdown.markwon.textwatcher.CombinedTextWatcher;
 import it.niedermann.android.markdown.markwon.textwatcher.SearchHighlightTextWatcher;
 
@@ -250,6 +251,20 @@ public class MarkwonMarkdownEditor extends AppCompatEditText implements Markdown
             controllers.forEach(this::unregisterController);
         }
         super.onDetachedFromWindow();
+    }
+
+    /**
+     * Pasted text can contain newlines, but must not continue lists
+     */
+    @Override
+    public boolean onTextContextMenuItem(int id) {
+        final var autoContinuationTextWatcher = combinedWatcher.get(AutoContinuationTextWatcher.class);
+        autoContinuationTextWatcher.setPaused(true);
+        try {
+            return super.onTextContextMenuItem(id);
+        } finally {
+            autoContinuationTextWatcher.setPaused(false);
+        }
     }
 
     @Override

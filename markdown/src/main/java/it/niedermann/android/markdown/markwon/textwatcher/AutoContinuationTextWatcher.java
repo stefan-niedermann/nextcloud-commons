@@ -27,6 +27,7 @@ public class AutoContinuationTextWatcher extends InterceptorTextWatcher {
     private CharSequence customText = null;
     private CharSequence oldText = null;
     private boolean isInsert = true;
+    private boolean paused = false;
     private int sequenceStart = 0;
     private static final Pattern REGEX_WHITESPACES = Pattern.compile("^\\s*");
 
@@ -35,13 +36,17 @@ public class AutoContinuationTextWatcher extends InterceptorTextWatcher {
         this.editText = editText;
     }
 
+    /**
+     * @param paused whether text changes should be ignored because they are not caused by typing
+     */
+    public void setPaused(boolean paused) {
+        this.paused = paused;
+    }
+
     @Override
     public void onTextChanged(CharSequence s, int start, int before, int count) {
-        if (count > 0) {
-            final var inserted = getInsertedString(s, start, before, count);
-            if (inserted.length() > 0 && inserted.charAt(inserted.length() - 1) == '\n') {
-                handleNewlineInserted(s, start, count);
-            }
+        if (!paused && isEnter(s, start, before, count)) {
+            handleNewlineInserted(s, start, count);
         }
         oldText = s.toString();
         originalWatcher.onTextChanged(s, start, before, count);
@@ -63,13 +68,18 @@ public class AutoContinuationTextWatcher extends InterceptorTextWatcher {
         editText.setMarkdownStringModel(s);
     }
 
-    private CharSequence getInsertedString(CharSequence newText, int start, int before, int count) {
-        if (newText != null && newText.length() > (oldText == null ? 0 : oldText.length())) {
-            // character added
-            final int position = start + before;
-            return newText.subSequence(position, position + count - before);
+    /**
+     * Keyboards either insert a single newline or replace the currently composed word with the (maybe corrected) word
+     * and a newline. Replacing the whole text is not considered as <kbd>Enter</kbd> because this is what
+     * {@link MarkwonMarkdownEditor#setText(CharSequence)} does.
+     */
+    private boolean isEnter(@NonNull CharSequence s, int start, int before, int count) {
+        final var inserted = s.subSequence(start, start + count).toString();
+        if (inserted.equals("\n")) {
+            return true;
         }
-        return "";
+        final boolean replacesPartOfText = before > 0 && count < s.length();
+        return replacesPartOfText && inserted.endsWith("\n") && inserted.indexOf('\n') == count - 1;
     }
 
     private void deleteCustomText(Editable s, CharSequence customText) {
