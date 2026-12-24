@@ -27,6 +27,7 @@ public class AutoContinuationTextWatcher extends InterceptorTextWatcher {
     private CharSequence customText = null;
     private CharSequence oldText = null;
     private boolean isInsert = true;
+    private boolean enabled = true;
     private boolean paused = false;
     private int sequenceStart = 0;
     private static final Pattern REGEX_WHITESPACES = Pattern.compile("^\\s*");
@@ -34,6 +35,13 @@ public class AutoContinuationTextWatcher extends InterceptorTextWatcher {
     public AutoContinuationTextWatcher(@NonNull TextWatcher originalWatcher, @NonNull MarkwonMarkdownEditor editText) {
         super(originalWatcher);
         this.editText = editText;
+    }
+
+    /**
+     * @see it.niedermann.android.markdown.MarkdownEditor#setListContinuationEnabled(boolean)
+     */
+    public void setEnabled(boolean enabled) {
+        this.enabled = enabled;
     }
 
     /**
@@ -45,7 +53,7 @@ public class AutoContinuationTextWatcher extends InterceptorTextWatcher {
 
     @Override
     public void onTextChanged(CharSequence s, int start, int before, int count) {
-        if (!paused && isEnter(s, start, before, count)) {
+        if (enabled && !paused && isEnter(s, start, before, count)) {
             handleNewlineInserted(s, start, count);
         }
         oldText = s.toString();

@@ -104,6 +104,16 @@ public interface MarkdownEditor {
         Log.w(TAG, LOG_WARNING_UNSUPPORTED_FEATURE);
     }
 
+    /**
+     * Lists get continued by default.
+     *
+     * @param enabled whether pressing <kbd>Enter</kbd> in a list should add the marker of the next list item
+     *                and remove the marker of an empty list item
+     */
+    default void setListContinuationEnabled(boolean enabled) {
+        Log.w(TAG, LOG_WARNING_UNSUPPORTED_FEATURE);
+    }
+
     int getSelectionStart();
 
     int getSelectionEnd();

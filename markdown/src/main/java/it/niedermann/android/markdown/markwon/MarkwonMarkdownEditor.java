@@ -161,6 +161,11 @@ public class MarkwonMarkdownEditor extends AppCompatEditText implements Markdown
     }
 
     @Override
+    public void setListContinuationEnabled(boolean enabled) {
+        combinedWatcher.get(AutoContinuationTextWatcher.class).setEnabled(enabled);
+    }
+
+    @Override
     public void setMarkdownString(CharSequence text) {
         setText(text);
         setMarkdownStringModel(text);

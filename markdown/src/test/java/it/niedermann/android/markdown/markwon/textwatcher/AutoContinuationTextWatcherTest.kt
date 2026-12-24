@@ -300,6 +300,59 @@ class AutoContinuationTextWatcherTest : TestCase() {
         assertText("- Foo Bar\n- Baz\n", 16)
     }
 
+    @Test
+    fun `should insert only a newline when pressing enter if list continuation is disabled`() {
+        editText.setListContinuationEnabled(false)
+        for (content in listOf("- Foo", "* Foo", "+ Foo", "- [ ] Foo", "- [x] Foo", "1. Foo", "  - Foo")) {
+            editText.setText(content)
+            pressEnter(content.length)
+            assertText("$content\n", content.length + 1)
+        }
+        editText.setText("- ")
+        composeAndCommit("Foo", "Foo\n")
+        assertText("- Foo\n", 6)
+    }
+
+    @Test
+    fun `should keep the marker of an empty list item when pressing enter if list continuation is disabled`() {
+        editText.setListContinuationEnabled(false)
+        for (content in listOf("- ", "- [ ] ", "1. ", "- Foo\n- ")) {
+            editText.setText(content)
+            pressEnter(content.length)
+            assertText("$content\n", content.length + 1)
+        }
+    }
+
+    @Test
+    fun `should continue lists after list continuation has been enabled again`() {
+        editText.setListContinuationEnabled(false)
+        editText.setText("- Foo")
+        pressEnter(5)
+        assertText("- Foo\n", 6)
+        editText.setListContinuationEnabled(true)
+        editText.setText("- Foo")
+        pressEnter(5)
+        assertText("- Foo\n- ", 8)
+    }
+
+    @Test
+    fun `should keep list continuation disabled after pasting text`() {
+        editText.setListContinuationEnabled(false)
+        editText.setText("")
+        paste(android.R.id.paste, "- Foo")
+        pressEnter(5)
+        assertText("- Foo\n", 6)
+    }
+
+    @Test
+    fun `should still lower indention on backspace if list continuation is disabled`() {
+        editText.setListContinuationEnabled(false)
+        editText.setText("- Foo\n  - ")
+        editText.setSelection(10)
+        editText.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DEL))
+        assertText("- Foo\n- ", 8)
+    }
+
     private fun inputConnection() = requireNotNull(editText.onCreateInputConnection(EditorInfo()))
 
     private fun composeAndCommit(composed: String, committed: String) {
