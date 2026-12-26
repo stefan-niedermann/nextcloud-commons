@@ -19,6 +19,7 @@ import android.widget.TextView;
 import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 import androidx.core.content.ContextCompat;
 import androidx.core.text.HtmlCompat;
 
@@ -238,18 +239,17 @@ public class MarkdownUtil {
     }
 
     @NonNull
-    private static Optional<String> getCheckboxEmoji(boolean checked) {
+    @VisibleForTesting
+    static Optional<String> getCheckboxEmoji(boolean checked) {
         final String[] emojis;
+        if (!checked) {
+            emojis = new String[]{"☐", "\uD83D\uDD32️", "☐️"};
         // Seriously what the fuck, Samsung?
         // https://emojipedia.org/ballot-box-with-x#designs
-        if (Build.MANUFACTURER != null && Build.MANUFACTURER.toLowerCase(Locale.getDefault()).contains("samsung")) {
-            emojis = checked
-                    ? new String[]{"✅", "☑️", "✔️"}
-                    : new String[]{"❌", "\uD83D\uDD32️", "☐️"};
+        } else if (Build.MANUFACTURER != null && Build.MANUFACTURER.toLowerCase(Locale.getDefault()).contains("samsung")) {
+            emojis = new String[]{"✅", "☑️", "✔️"};
         } else {
-            emojis = checked
-                    ? new String[]{"☒", "✅", "☑️", "✔️"}
-                    : new String[]{"☐", "❌", "\uD83D\uDD32️", "☐️"};
+            emojis = new String[]{"☒", "✅", "☑️", "✔️"};
         }
         final var paint = new Paint();
         for (String emoji : emojis) {
